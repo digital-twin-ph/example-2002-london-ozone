@@ -1,6 +1,6 @@
 # Ozone and deaths in London, 2002–2006
 
-A worked example for [Fieldwork](https://github.com/digital-twin-ph/fieldwork): a daily time series of deaths,
+A worked example for [Fieldwork](https://github.com/fieldwork-app/fieldwork): a daily time series of deaths,
 ozone and temperature in London, from a tutorial paper on time-series regression in environmental epidemiology
 (Bhaskaran et al. 2013).
 
