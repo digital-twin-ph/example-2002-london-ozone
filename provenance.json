@@ -23,10 +23,19 @@
   },
   "verification": {
     "conversion": "0 of 9,130 cells differ between Fieldwork's Stata reader and an independent script",
-    "crude": "A quasi-Poisson fit by hand gives 0.991 (0.987-0.994) per 10 ug/m3, the paper's unadjusted figure"
+    "crude": "A quasi-Poisson fit by hand gives 0.991 (0.987-0.994) per 10 ug/m3, the paper's unadjusted figure",
+    "adjusted": "Fieldwork 0.222.0 (in development) fits all three of the paper's models: 0.991 (0.987-0.994), 1.007 (1.003-1.010) and 1.003 (0.999-1.006) per 10 ug/m3, each within 1e-7 on the log scale of statsmodels 0.15's quasi-Poisson GLM with patsy's bs (tests/regression-london-ozone.test.mjs, 2026-12-09)"
   },
   "limits": [
-    "The paper does not name the sources of the series.",
-    "Adjusted figures need regression, not yet in Fieldwork."
-  ]
+    "The paper does not name the sources of the series."
+  ],
+  "project": {
+    "file": "fieldwork-project.json.gz",
+    "sha256": "77a081e348a03af798caca8458a7c8c3e913cbe1d56ae80b617f94efee8a1ef5",
+    "bytes": 1435,
+    "built": "2026-12-09",
+    "by": "tests/london-ozone-from-scratch.browser.mjs in Fieldwork, following manual.json, Chromium",
+    "fieldwork": "0.222.0 (in development), branch next-batch-0.222",
+    "holds": "The table's address and settings, not its rows: the Stata file is fetched from this repository when the project is opened."
+  }
 }

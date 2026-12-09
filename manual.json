@@ -1,0 +1,499 @@
+{
+  "schema": "fieldwork/worked-example-manual/1",
+  "example": "urn:fieldwork:example:london-ozone-2002-2006",
+  "intro": "Three workflows, one model each, read the same daily table: deaths on ozone, then allowing for season and trend, then for temperature too. Each step's estimate is checked against the paper's. Start from an empty canvas: Project, then New project.",
+  "workflows": [
+    {
+      "name": "Do days with more ozone have more deaths?",
+      "question": "The rate ratio for deaths per 10 µg/m³ of ozone, with nothing else in the model.",
+      "steps": [
+        {
+          "click": "#new-project",
+          "label": "New project",
+          "opens": "New project"
+        },
+        {
+          "fill": "project-name-input",
+          "label": "Name",
+          "value": "Ozone and deaths in London, 2002–2006",
+          "dialog": "New project"
+        },
+        {
+          "fill": "project-subject-input",
+          "label": "Subject",
+          "value": "Daily deaths, ozone and temperature, 1,826 days",
+          "dialog": "New project"
+        },
+        {
+          "click": "#project-create",
+          "label": "Create project",
+          "dialog": "New project"
+        },
+        {
+          "fill": "workflow-name-edit",
+          "view": "project",
+          "label": "This workflow’s name — the question it answers",
+          "value": "Do days with more ozone have more deaths?"
+        },
+        {
+          "note": "The table: the authors' Stata file, from this example's repository. A row a day: the deaths, and the ozone and temperature that day."
+        },
+        {
+          "add": "table_input",
+          "as": "daily"
+        },
+        {
+          "select": "daily"
+        },
+        {
+          "click": "#configure-step",
+          "label": "Configure…",
+          "opens": "Tabular data"
+        },
+        {
+          "click": "#table-tab-remote",
+          "label": "From an address",
+          "dialog": "Tabular data"
+        },
+        {
+          "fill": "table-url",
+          "label": "URL of a CSV, Stata file or zip",
+          "value": "https://raw.githubusercontent.com/digital-twin-ph/example-2002-london-ozone/5e2794a50d55d85b6d2c4c61253d5585c6238b5f/data/londondataset2002_2006.dta",
+          "dialog": "Tabular data"
+        },
+        {
+          "click": "#table-fetch",
+          "label": "Fetch",
+          "dialog": "Tabular data"
+        },
+        {
+          "choose": "table-shape",
+          "label": "Shape of the file",
+          "value": "long",
+          "shown": "Long · one row per observation, one value column",
+          "dialog": "Tabular data"
+        },
+        {
+          "choose": "table-value",
+          "label": "Value column",
+          "value": "numdeaths",
+          "dialog": "Tabular data"
+        },
+        {
+          "tick": "table-keys",
+          "label": "Key columns",
+          "values": [
+            "date",
+            "ozone",
+            "temperature"
+          ],
+          "dialog": "Tabular data"
+        },
+        {
+          "keyRole": "date",
+          "value": "primary",
+          "shown": "Primary key",
+          "dialog": "Tabular data"
+        },
+        {
+          "fill": "table-unit",
+          "label": "Unit of the value",
+          "value": "deaths/day",
+          "dialog": "Tabular data"
+        },
+        {
+          "click": "#table-save",
+          "label": "Apply",
+          "dialog": "Tabular data"
+        },
+        {
+          "note": "Deaths on ozone, nothing else in the model. A rate ratio per 10 µg/m³, the paper's unit."
+        },
+        {
+          "add": "regression",
+          "as": "model"
+        },
+        {
+          "connect": {
+            "from": "daily",
+            "to": "model",
+            "port": "records"
+          }
+        },
+        {
+          "select": "model"
+        },
+        {
+          "click": "#configure-step",
+          "label": "Configure…",
+          "opens": "Regression"
+        },
+        {
+          "choose": "reg-family",
+          "label": "Model",
+          "value": "poisson",
+          "shown": "Poisson regression · rate ratios",
+          "dialog": "Regression"
+        },
+        {
+          "choose": "reg-outcome",
+          "label": "Outcome",
+          "value": "numdeaths",
+          "dialog": "Regression"
+        },
+        {
+          "choose": "reg-exposure",
+          "label": "Exposure",
+          "value": "ozone",
+          "dialog": "Regression"
+        },
+        {
+          "fill": "reg-exposure-per",
+          "label": "Per how many units of ozone",
+          "value": "10",
+          "dialog": "Regression"
+        },
+        {
+          "note": "Deaths vary more from day to day than a Poisson count would, so the intervals are scaled for it, as the paper's quasi-Poisson model scales them."
+        },
+        {
+          "choose": "reg-errors",
+          "label": "Intervals",
+          "value": "overdispersed",
+          "shown": "Wald, scaled for overdispersion",
+          "dialog": "Regression"
+        },
+        {
+          "click": "#config-apply",
+          "label": "Apply",
+          "dialog": "Regression"
+        },
+        {
+          "fill": "regression-label",
+          "label": "Label",
+          "value": "Deaths per 10 µg/m³ of ozone, unadjusted"
+        },
+        {
+          "add": "table_output",
+          "as": "shown"
+        },
+        {
+          "connect": {
+            "from": "model",
+            "to": "shown",
+            "port": "table"
+          }
+        },
+        {
+          "select": "shown"
+        },
+        {
+          "fill": "table-label",
+          "label": "Label",
+          "value": "Deaths per 10 µg/m³ of ozone, unadjusted"
+        },
+        {
+          "run": true
+        },
+        {
+          "see": "a rate ratio of 0.991 for ozone per 10, 0.987 to 0.994, as the paper reports",
+          "check": "0.99068"
+        }
+      ]
+    },
+    {
+      "name": "Once season and trend are allowed for?",
+      "question": "Ozone and deaths both follow the seasons, in opposite directions. The same model, with a smooth curve of time.",
+      "steps": [
+        {
+          "click": "#add-workflow",
+          "label": "Add workflow"
+        },
+        {
+          "fill": "workflow-name-edit",
+          "view": "project",
+          "label": "This workflow’s name — the question it answers",
+          "value": "Once season and trend are allowed for?"
+        },
+        {
+          "note": "The same table as the first workflow, with the same settings."
+        },
+        {
+          "reuse": "table_input",
+          "from": "Do days with more ozone have more deaths?",
+          "as": "daily"
+        },
+        {
+          "add": "regression",
+          "as": "model"
+        },
+        {
+          "connect": {
+            "from": "daily",
+            "to": "model",
+            "port": "records"
+          }
+        },
+        {
+          "select": "model"
+        },
+        {
+          "click": "#configure-step",
+          "label": "Configure…",
+          "opens": "Regression"
+        },
+        {
+          "choose": "reg-family",
+          "label": "Model",
+          "value": "poisson",
+          "shown": "Poisson regression · rate ratios",
+          "dialog": "Regression"
+        },
+        {
+          "choose": "reg-outcome",
+          "label": "Outcome",
+          "value": "numdeaths",
+          "dialog": "Regression"
+        },
+        {
+          "choose": "reg-exposure",
+          "label": "Exposure",
+          "value": "ozone",
+          "dialog": "Regression"
+        },
+        {
+          "fill": "reg-exposure-per",
+          "label": "Per how many units of ozone",
+          "value": "10",
+          "dialog": "Regression"
+        },
+        {
+          "note": "Season and long-term trend: a smooth curve through the five years, a cubic spline of the date with 35 degrees of freedom, about seven a year, as the paper chose."
+        },
+        {
+          "choose": "reg-adjust-add",
+          "label": "Add a variable",
+          "value": "date",
+          "dialog": "Regression"
+        },
+        {
+          "choose": "reg-kind-date",
+          "label": "date as",
+          "value": "spline",
+          "shown": "Spline, 4 df",
+          "dialog": "Regression"
+        },
+        {
+          "fill": "reg-df-date",
+          "label": "Degrees of freedom",
+          "value": "35",
+          "dialog": "Regression"
+        },
+        {
+          "note": "Deaths vary more from day to day than a Poisson count would, so the intervals are scaled for it, as the paper's quasi-Poisson model scales them."
+        },
+        {
+          "choose": "reg-errors",
+          "label": "Intervals",
+          "value": "overdispersed",
+          "shown": "Wald, scaled for overdispersion",
+          "dialog": "Regression"
+        },
+        {
+          "click": "#config-apply",
+          "label": "Apply",
+          "dialog": "Regression"
+        },
+        {
+          "fill": "regression-label",
+          "label": "Label",
+          "value": "Deaths per 10 µg/m³ of ozone, adjusted for season and trend"
+        },
+        {
+          "add": "table_output",
+          "as": "shown"
+        },
+        {
+          "connect": {
+            "from": "model",
+            "to": "shown",
+            "port": "table"
+          }
+        },
+        {
+          "select": "shown"
+        },
+        {
+          "fill": "table-label",
+          "label": "Label",
+          "value": "Deaths per 10 µg/m³ of ozone, adjusted for season and trend"
+        },
+        {
+          "run": true
+        },
+        {
+          "see": "a rate ratio of 1.007 for ozone per 10, 1.003 to 1.010, as the paper reports",
+          "check": "1.00663"
+        }
+      ]
+    },
+    {
+      "name": "And temperature?",
+      "question": "Hot days bring ozone and deaths both. The same model, with temperature in tenths.",
+      "steps": [
+        {
+          "click": "#add-workflow",
+          "label": "Add workflow"
+        },
+        {
+          "fill": "workflow-name-edit",
+          "view": "project",
+          "label": "This workflow’s name — the question it answers",
+          "value": "And temperature?"
+        },
+        {
+          "note": "The same table as the first workflow, with the same settings."
+        },
+        {
+          "reuse": "table_input",
+          "from": "Do days with more ozone have more deaths?",
+          "as": "daily"
+        },
+        {
+          "add": "regression",
+          "as": "model"
+        },
+        {
+          "connect": {
+            "from": "daily",
+            "to": "model",
+            "port": "records"
+          }
+        },
+        {
+          "select": "model"
+        },
+        {
+          "click": "#configure-step",
+          "label": "Configure…",
+          "opens": "Regression"
+        },
+        {
+          "choose": "reg-family",
+          "label": "Model",
+          "value": "poisson",
+          "shown": "Poisson regression · rate ratios",
+          "dialog": "Regression"
+        },
+        {
+          "choose": "reg-outcome",
+          "label": "Outcome",
+          "value": "numdeaths",
+          "dialog": "Regression"
+        },
+        {
+          "choose": "reg-exposure",
+          "label": "Exposure",
+          "value": "ozone",
+          "dialog": "Regression"
+        },
+        {
+          "fill": "reg-exposure-per",
+          "label": "Per how many units of ozone",
+          "value": "10",
+          "dialog": "Regression"
+        },
+        {
+          "note": "Season and long-term trend: a smooth curve through the five years, a cubic spline of the date with 35 degrees of freedom, about seven a year, as the paper chose."
+        },
+        {
+          "choose": "reg-adjust-add",
+          "label": "Add a variable",
+          "value": "date",
+          "dialog": "Regression"
+        },
+        {
+          "choose": "reg-kind-date",
+          "label": "date as",
+          "value": "spline",
+          "shown": "Spline, 4 df",
+          "dialog": "Regression"
+        },
+        {
+          "fill": "reg-df-date",
+          "label": "Degrees of freedom",
+          "value": "35",
+          "dialog": "Regression"
+        },
+        {
+          "note": "Temperature, in ten groups of about equal size, the coldest tenth of days the reference, as the paper grouped it."
+        },
+        {
+          "choose": "reg-adjust-add",
+          "label": "Add a variable",
+          "value": "temperature",
+          "dialog": "Regression"
+        },
+        {
+          "choose": "reg-kind-temperature",
+          "label": "temperature as",
+          "value": "quantiles",
+          "shown": "Groups of equal size",
+          "dialog": "Regression"
+        },
+        {
+          "fill": "reg-groups-temperature",
+          "label": "How many groups",
+          "value": "10",
+          "dialog": "Regression"
+        },
+        {
+          "note": "Deaths vary more from day to day than a Poisson count would, so the intervals are scaled for it, as the paper's quasi-Poisson model scales them."
+        },
+        {
+          "choose": "reg-errors",
+          "label": "Intervals",
+          "value": "overdispersed",
+          "shown": "Wald, scaled for overdispersion",
+          "dialog": "Regression"
+        },
+        {
+          "click": "#config-apply",
+          "label": "Apply",
+          "dialog": "Regression"
+        },
+        {
+          "fill": "regression-label",
+          "label": "Label",
+          "value": "Deaths per 10 µg/m³ of ozone, adjusted for season, trend and temperature"
+        },
+        {
+          "add": "table_output",
+          "as": "shown"
+        },
+        {
+          "connect": {
+            "from": "model",
+            "to": "shown",
+            "port": "table"
+          }
+        },
+        {
+          "select": "shown"
+        },
+        {
+          "fill": "table-label",
+          "label": "Label",
+          "value": "Deaths per 10 µg/m³ of ozone, adjusted for season, trend and temperature"
+        },
+        {
+          "run": true
+        },
+        {
+          "see": "a rate ratio of 1.003 for ozone per 10, 0.999 to 1.006, as the paper reports",
+          "check": "1.00266"
+        }
+      ]
+    }
+  ]
+}
