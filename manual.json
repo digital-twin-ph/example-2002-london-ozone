@@ -102,7 +102,7 @@
           "dialog": "Tabular data"
         },
         {
-          "click": "#table-save",
+          "click": "#table-dialog #config-apply",
           "label": "Apply",
           "dialog": "Tabular data"
         },
